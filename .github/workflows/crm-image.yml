@@ -88,7 +88,7 @@ jobs:
           { echo "configured=true"; echo "client_id=$CID"; echo "tenant_id=$TID"; echo "subscription_id=$SID"; } >> "$GITHUB_OUTPUT"
       - name: Connexion Azure (OIDC, sans secret)
         if: steps.cfg.outputs.configured == 'true'
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ steps.cfg.outputs.client_id }}
           tenant-id: ${{ steps.cfg.outputs.tenant_id }}
