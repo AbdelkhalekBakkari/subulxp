@@ -33,6 +33,28 @@ describe('Subul XP CRM API', () => {
     assert.equal(noHeader.status, 403, 'CSRF header required on mutations');
   });
 
+  test('security headers and CSRF origin check', async () => {
+    const res = await fetch(ctx.base + '/api/meta');
+    for (const [h, v] of [['x-content-type-options', 'nosniff'], ['x-frame-options', 'DENY'], ['cross-origin-opener-policy', 'same-origin'], ['cross-origin-resource-policy', 'same-origin'], ['referrer-policy', 'same-origin']]) assert.equal(res.headers.get(h), v, h);
+    assert.match(res.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+    const evil = await fetch(ctx.base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', Origin: 'https://evil.example' }, body: JSON.stringify({ email: 'admin@test.local', password: 'Password123' }) });
+    assert.equal(evil.status, 403, 'cross-origin mutation refused even with the custom header');
+    const sameOrigin = await fetch(ctx.base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', Origin: ctx.base }, body: JSON.stringify({ email: 'admin@test.local', password: 'Password123' }) });
+    assert.equal(sameOrigin.status, 200);
+  });
+
+  test('account lockout after repeated failures, independent of IP', async () => {
+    assert.equal((await admin.post('/api/users', { name: 'Lock Test', email: 'lock@test.local', role: 'supervisor', password: 'Password123' })).status, 201);
+    const c = ctx.client();
+    for (let i = 0; i < 8; i++) assert.equal((await c.post('/api/auth/login', { email: 'lock@test.local', password: 'wrong-' + i })).status, 401);
+    const locked = await c.post('/api/auth/login', { email: 'lock@test.local', password: 'Password123' });
+    assert.equal(locked.status, 429, 'correct password is refused while locked');
+    assert.match(locked.body.error, /verrouillé/);
+    assert.equal((await ctx.client().post('/api/auth/login', { email: 'admin@test.local', password: 'Password123' })).status, 200, 'other accounts unaffected');
+    ctx.db.run("DELETE FROM audit_log WHERE action IN ('login.failed','login.locked') AND details = ?", JSON.stringify({ email: 'lock@test.local' }));
+    assert.equal((await ctx.client().post('/api/auth/login', { email: 'lock@test.local', password: 'Password123' })).status, 200, 'unlocked once the window is clear');
+  });
+
   test('login sets an HttpOnly SameSite cookie and /me returns the user without secrets', async () => {
     const c = ctx.client();
     const r = await c.login('admin@test.local');

@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { normalizePhone, validate } = require('../src/validate');
 const { parseCsv, toCsv } = require('../src/csv');
-const { hashPassword, verifyPassword } = require('../src/auth');
+const { hashPassword, verifyPassword, cookieName } = require('../src/auth');
 
 test('normalizePhone', () => {
   assert.equal(normalizePhone('+216 20 123 456'), '+21620123456');
@@ -28,4 +28,8 @@ test('scrypt password hashing', () => {
   assert.ok(verifyPassword('Password123', h));
   assert.ok(!verifyPassword('Password124', h));
   assert.ok(!verifyPassword('x', 'garbage'));
+});
+test('session cookie gets the __Host- prefix behind HTTPS', () => {
+  assert.equal(cookieName({ secureCookies: true }), '__Host-sxp_session');
+  assert.equal(cookieName({ secureCookies: false }), 'sxp_session');
 });
