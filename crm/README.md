@@ -122,6 +122,17 @@ WhatsApp, statut, niveau et domaines, tout en continuant à ouvrir WhatsApp pour
 | `INTAKE_ALLOWED_ORIGINS` | origines CORS autorisées pour `/api/public/leads` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | compte admin créé au premier démarrage si la base est vide |
 
+## Sécurité
+
+- Comptes : mots de passe scrypt, politique 10+ caractères, verrouillage 15 min après 8 échecs, limite 10 tentatives / 15 min / IP, vérification à temps constant.
+- Sessions : cookie `__Host-` HttpOnly SameSite=Strict Secure, révoquées à la déconnexion, au changement de mot de passe et à la désactivation du compte.
+- Anti-CSRF : en-tête `X-Requested-With` + contrôle `Origin`/`Referer` sur toute mutation.
+- Autorisations appliquées en SQL par rôle ; journal d'audit de toutes les actions sensibles.
+- En-têtes CSP / HSTS / COOP / CORP / nosniff ; limite globale `API_RATE_LIMIT_PER_MINUTE` (600 par défaut) par IP.
+- Documents : formats et signatures vérifiés, 15 Mo max, stockage hors du dossier public.
+- Pipeline : `npm audit` bloquant, Dependabot, permissions GitHub minimales, déploiement par OIDC sans secret stocké.
+- Recommandé côté Azure : une fois le premier admin créé, retirer `ADMIN_PASSWORD` des variables du Container App et activer la sauvegarde du partage `crmdata`.
+
 ## API (résumé)
 
 Toutes les routes sous `/api` exigent une session (cookie) et l'en-tête `X-Requested-With: XMLHttpRequest` sur les mutations.

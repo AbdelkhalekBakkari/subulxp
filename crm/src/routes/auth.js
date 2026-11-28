@@ -1,10 +1,14 @@
 'use strict';
 const express = require('express');
 const { validate } = require('../validate');
-const { verifyPassword, hashPassword, passwordPolicy, requireAuth, rateLimiter } = require('../auth');
+const { verifyPassword, hashPassword, passwordPolicy, requireAuth, rateLimiter, DUMMY_HASH } = require('../auth');
+const { HttpError } = require('../errors');
 const { badRequest, unauthorized } = require('../errors');
 const { audit } = require('../audit');
 const { now } = require('../db');
+
+const LOCK_WINDOW_MS = 15 * 60 * 1000;
+const LOCK_THRESHOLD = 8;
 
 module.exports = function authRoutes(db) {
   const r = express.Router();
@@ -15,8 +19,17 @@ module.exports = function authRoutes(db) {
       email: { type: 'email', required: true },
       password: { type: 'string', required: true, max: 200 },
     });
+    // Verrouillage temporaire par compte (indépendant de l'IP) : 8 échecs en 15 minutes.
+    const since = new Date(Date.now() - LOCK_WINDOW_MS).toISOString();
+    const failures = db.get("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'login.failed' AND created_at >= ? AND details = ?", since, JSON.stringify({ email })).n;
+    if (failures >= LOCK_THRESHOLD) {
+      db.run('INSERT INTO audit_log (user_id, action, entity, details, ip) VALUES (?,?,?,?,?)', null, 'login.locked', 'user', JSON.stringify({ email }), req.ip || null);
+      throw new HttpError(429, 'Compte temporairement verrouillé après plusieurs échecs. Réessayez dans 15 minutes.');
+    }
     const user = db.get('SELECT * FROM users WHERE email = ?', email);
-    const ok = user && user.active && verifyPassword(password, user.password_hash);
+    // Toujours vérifier un hash (factice si l'email est inconnu) : temps de réponse comparable.
+    const passwordOk = verifyPassword(password, user ? user.password_hash : DUMMY_HASH);
+    const ok = user && user.active && passwordOk;
     if (!ok) {
       db.run('INSERT INTO audit_log (user_id, action, entity, details, ip) VALUES (?,?,?,?,?)',
         user ? user.id : null, 'login.failed', 'user', JSON.stringify({ email }), req.ip || null);

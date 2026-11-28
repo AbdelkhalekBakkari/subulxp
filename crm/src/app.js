@@ -2,7 +2,7 @@
 const path = require('node:path');
 const express = require('express');
 const { openDatabase } = require('./db');
-const { createSessionMiddleware, csrfGuard, hashPassword, passwordPolicy } = require('./auth');
+const { createSessionMiddleware, csrfGuard, hashPassword, passwordPolicy, rateLimiter } = require('./auth');
 const { HttpError } = require('./errors');
 
 function loadConfig(env = process.env) {
@@ -17,6 +17,7 @@ function loadConfig(env = process.env) {
     secureCookies: env.TRUST_PROXY === 'true' || env.NODE_ENV === 'production',
     sessionSecret: secret || 'dev-only-secret-change-me-0123456789',
     sessionHours: Number(env.SESSION_HOURS) || 12,
+    apiRateLimitPerMinute: Number(env.API_RATE_LIMIT_PER_MINUTE) || 600,
     intakeAllowedOrigins: String(env.INTAKE_ALLOWED_ORIGINS || 'https://xp.subul.uk').split(',').map((s) => s.trim()).filter(Boolean),
     adminEmail: env.ADMIN_EMAIL || '', adminPassword: env.ADMIN_PASSWORD || '', adminName: env.ADMIN_NAME || 'Administrateur',
   };
@@ -47,12 +48,17 @@ function createApp(config, { log = console } = {}) {
     res.set('X-Content-Type-Options', 'nosniff');
     res.set('X-Frame-Options', 'DENY');
     res.set('Referrer-Policy', 'same-origin');
-    res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    res.set('Cross-Origin-Opener-Policy', 'same-origin');
+    res.set('Cross-Origin-Resource-Policy', 'same-origin');
+    res.set('X-Permitted-Cross-Domain-Policies', 'none');
     res.set('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
-    if (config.secureCookies) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    if (config.secureCookies) res.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
     next();
   });
 
+  // Limite globale par IP sur l'API (en plus des limites ciblées sur la connexion et l'intake).
+  app.use('/api', rateLimiter({ windowMs: 60 * 1000, max: config.apiRateLimitPerMinute }));
   app.use(express.json({ limit: '2mb' }));
   app.use('/api/public', require('./routes/public')(db, config));
 

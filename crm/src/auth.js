@@ -32,6 +32,8 @@ function passwordPolicy(pw) {
 
 // --- Session cookies: random token stored in DB, HMAC-signed cookie value ---
 const COOKIE = 'sxp_session';
+/** Préfixe __Host- en HTTPS : le navigateur refuse alors le cookie sans Secure, sans Path=/ ou avec Domain. */
+const cookieName = (config) => (config.secureCookies ? '__Host-' : '') + COOKIE;
 
 function sign(value, secret) {
   return value + '.' + crypto.createHmac('sha256', secret).update(value).digest('base64url');
@@ -62,7 +64,7 @@ function createSessionMiddleware(db, config) {
     req.user = null;
     req.sessionId = null;
     const cookies = parseCookies(req.headers.cookie);
-    const token = unsign(cookies[COOKIE], config.sessionSecret);
+    const token = unsign(cookies[cookieName(config)], config.sessionSecret);
     if (token) {
       const row = db.get(
         `SELECT s.id AS sid, s.expires_at, u.id, u.name, u.email, u.role, u.whatsapp, u.company, u.active
@@ -79,23 +81,30 @@ function createSessionMiddleware(db, config) {
       const expires = new Date(Date.now() + config.sessionHours * 3600 * 1000);
       db.run('INSERT INTO sessions (id, user_id, expires_at, ip, user_agent) VALUES (?,?,?,?,?)',
         id, userId, expires.toISOString(), req.ip || null, String(req.headers['user-agent'] || '').slice(0, 300));
-      res.cookie(COOKIE, sign(id, config.sessionSecret), {
+      res.cookie(cookieName(config), sign(id, config.sessionSecret), {
         httpOnly: true, sameSite: 'strict', secure: config.secureCookies, path: '/', expires,
       });
       req.sessionId = id;
     };
     res.clearSession = () => {
       if (req.sessionId) db.run('DELETE FROM sessions WHERE id = ?', req.sessionId);
-      res.clearCookie(COOKIE, { httpOnly: true, sameSite: 'strict', secure: config.secureCookies, path: '/' });
+      res.clearCookie(cookieName(config), { httpOnly: true, sameSite: 'strict', secure: config.secureCookies, path: '/' });
     };
     next();
   };
 }
 
-/** CSRF defence in depth: SameSite=Strict cookie + a custom header that simple cross-site forms cannot set. */
+/**
+ * CSRF defence in depth: SameSite=Strict cookie + a custom header that simple cross-site forms cannot set
+ * + Origin/Referer must match the site itself when the browser sends one.
+ */
 function csrfGuard(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   if (req.headers['x-requested-with'] !== 'XMLHttpRequest') return next(forbidden('En-tête X-Requested-With manquant'));
+  const expected = `${req.protocol}://${req.get('host')}`;
+  let origin = req.headers.origin || null;
+  if (!origin && req.headers.referer) { try { origin = new URL(req.headers.referer).origin; } catch { origin = 'invalid'; } }
+  if (origin && origin !== expected) return next(forbidden('Origine de la requête non autorisée'));
   next();
 }
 
@@ -133,7 +142,10 @@ function rateLimiter({ windowMs, max, keyFn }) {
   };
 }
 
+/** Hash factice pour que la vérification d'un email inconnu coûte autant qu'un vrai mot de passe. */
+const DUMMY_HASH = hashPassword('dummy-password-for-constant-time-0');
+
 module.exports = {
   hashPassword, verifyPassword, passwordPolicy, createSessionMiddleware, csrfGuard,
-  requireAuth, requireRole, rateLimiter, COOKIE,
+  requireAuth, requireRole, rateLimiter, COOKIE, cookieName, DUMMY_HASH,
 };

@@ -42,11 +42,14 @@ Pipeline : `lead → contacted → lab_scheduled → active → completed / drop
 Le périmètre est appliqué **côté serveur** (`src/scope.js`) dans chaque requête SQL, pas seulement dans l'interface.
 
 ## Sécurité
-- Hachage scrypt, politique de mot de passe (10+ caractères, lettres et chiffres), rate limit sur la connexion (10 / 15 min / IP+email).
-- Cookie de session `HttpOnly; SameSite=Strict; Secure` (derrière HTTPS), révocation à la déconnexion, au changement de mot de passe et à la désactivation.
-- CSRF : SameSite=Strict + en-tête `X-Requested-With` obligatoire sur toute mutation.
+- Hachage scrypt, politique de mot de passe (10+ caractères, lettres et chiffres), vérification à temps constant (hash factice pour
+  un email inconnu), rate limit sur la connexion (10 / 15 min / IP+email) et **verrouillage de compte** après 8 échecs en 15 minutes,
+  quel que soit l'IP (compteur en base, journalisé `login.locked`). Limite globale de 600 requêtes / minute / IP sur l'API.
+- Cookie de session `__Host-sxp_session` en HTTPS (`HttpOnly; SameSite=Strict; Secure; Path=/`), révocation à la déconnexion, au changement de mot de passe et à la désactivation.
+- CSRF : SameSite=Strict + en-tête `X-Requested-With` obligatoire sur toute mutation + `Origin`/`Referer` vérifiés contre l'hôte du site quand le navigateur les envoie.
 - Validation serveur de chaque champ (schémas dans chaque route, clés inconnues ignorées), réponses sans champs sensibles.
-- En-têtes : CSP, HSTS, nosniff, frame-ancestors none ; export CSV protégé contre l'injection de formules.
+- En-têtes : CSP, HSTS (2 ans, preload), nosniff, frame-ancestors none, COOP/CORP same-origin, Permissions-Policy ; export CSV protégé contre l'injection de formules.
+- Chaîne d'approvisionnement : une seule dépendance npm, `npm audit --audit-level=high` bloquant dans le pipeline, Dependabot (npm, GitHub Actions, Docker), permissions minimales par job (OIDC seulement pour le déploiement).
 - Journal d'audit : connexions (réussies/échouées), créations, modifications, exports, pointages, dépôts/téléchargements/suppressions de documents.
 - Documents : extensions limitées (pdf, doc, docx, png, jpg), signature binaire vérifiée, 15 Mo max, nom de fichier assaini, stockage hors
   du répertoire public sous un nom aléatoire, téléchargement en `attachment` avec le type MIME enregistré, suppression réservée à l'auteur,
