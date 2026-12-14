@@ -3,7 +3,7 @@
 const ROLES = ['admin', 'project_manager', 'supervisor'];
 const ROLE_LABELS = { admin: 'Admin global', project_manager: 'Project manager', supervisor: 'Encadrant industriel' };
 
-const DOMAINS = ['DevOps', 'AI & Agents', 'Cybersecurity', 'Data Analysis', 'Full Stack', 'Cloud'];
+const DOMAINS = ['DevOps', 'AI & Agents', 'Cybersecurity', 'Data Analysis', 'Full Stack', 'Cloud', 'Système embarqué & IoT'];
 const LEVELS = ['Débutant', 'Intermédiaire', 'Avancé'];
 const STUDENT_STATUSES = ['Étudiant(e)', 'Jeune diplômé(e)', 'En poste', 'En reconversion', "En recherche d'emploi"];
 const STAGES = ['lead', 'contacted', 'lab_scheduled', 'active', 'completed', 'dropped'];

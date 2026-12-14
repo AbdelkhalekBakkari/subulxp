@@ -16,7 +16,7 @@ et organiser la collaboration entre l'**admin global**, les **project managers**
 | `users` | comptes internes : `admin`, `project_manager`, `supervisor` ; mot de passe scrypt |
 | `sessions` | sessions serveur (token aléatoire, cookie HttpOnly/SameSite=Strict signé HMAC) |
 | `students` | fiche étudiant : identité, email, WhatsApp, statut, niveau, école, ville, étape pipeline, source, encadrant, PM, notes |
-| `student_domains` | domaines (DevOps, AI & Agents, Cybersecurity, Data Analysis, Full Stack, Cloud) |
+| `student_domains` | domaines (DevOps, AI & Agents, Cybersecurity, Data Analysis, Full Stack, Cloud, Système embarqué & IoT) |
 | `subjects` | sujets de résidence : domaine, encadrant, PM, statut, capacité, dates |
 | `student_subjects` | inscriptions étudiant ↔ sujet |
 | `lab_sessions` | séances / labs : sujet, encadrant, date, durée, mode, lieu, statut |

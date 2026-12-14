@@ -25,7 +25,7 @@
   --indigo:#3730A3; --indigo-lt:#E0E7FF; --whatsapp:#128C7E; --whatsapp-lt:#E7F7F3; --whatsapp-border:#BFE6DF;
   --focus-ring:rgba(109,40,217,.28); --focus-ring-soft:rgba(109,40,217,.14); --overlay:rgba(20,10,36,.6);
   /* Dataviz : catégoriel validé (6 slots), séquentiel violet, statut */
-  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894; --series-4:#f2a600; --series-5:#ee7fac; --series-6:#008a17;
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894; --series-4:#f2a600; --series-5:#ee7fac; --series-6:#008a17; --series-7:#6a4ce2;
   --seq-1:#EDE4FB; --seq-2:#CDB4F4; --seq-3:#AB85EC; --seq-4:#8657E2; --seq-5:#6433C9; --seq-6:#44209A;
   --viz-grid:#ECE7F2; --viz-track:#EEEBF2;
   /* Typographie */
@@ -54,7 +54,7 @@
   --red:#F87171; --red-lt:#3B1414; --red-border:#5C2222; --blue:#60A5FA; --blue-lt:#132543;
   --indigo:#A5B4FC; --indigo-lt:#1E1B4B; --whatsapp:#34D399; --whatsapp-lt:#0F2E24; --whatsapp-border:#1F4D3C;
   --focus-ring:rgba(167,139,250,.4); --focus-ring-soft:rgba(167,139,250,.2); --overlay:rgba(5,2,12,.7);
-  --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --series-4:#d28e05; --series-5:#e24d8b; --series-6:#0aac23;
+  --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --series-4:#d28e05; --series-5:#e24d8b; --series-6:#0aac23; --series-7:#9887ef;
   --seq-1:#2A1B4A; --seq-2:#3F2A72; --seq-3:#563B99; --seq-4:#7352C2; --seq-5:#9779E3; --seq-6:#BCA6F5;
   --viz-grid:#2E2143; --viz-track:#2A1D40;
   --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.25);
