@@ -240,4 +240,17 @@ describe('Subul XP CRM API', () => {
     assert.equal((await c.post('/api/auth/password', { current_password: 'Password123', new_password: 'NewPassword123' })).status, 200);
     assert.equal((await sup2.get('/api/auth/me')).status, 401, 'other sessions revoked after password change');
   });
+  test('"Système embarqué & IoT" is an accepted domain, via the API and the landing intake', async () => {
+    const meta = await pm.get('/api/meta');
+    assert.ok(meta.body.domains.includes('Système embarqué & IoT'));
+    const created = await pm.post('/api/students', { first_name: 'Nour', last_name: 'Iot', email: 'nour.iot@exemple.com', level: 'Intermédiaire', domains: ['Système embarqué & IoT'] });
+    assert.equal(created.status, 201);
+    assert.deepEqual(created.body.student.domains, ['Système embarqué & IoT']);
+    const key = (await admin.get('/api/settings')).body.intake_key;
+    const payload = { prenom: 'Rami', nom: 'Embedded', email: 'rami.embedded@exemple.com', whatsapp: '+216 22 333 444', statut: 'Étudiant(e)', domaines: 'DevOps et Système embarqué & IoT', niveau: 'Débutant', envoye_le: new Date().toISOString() };
+    const lead = await fetch(ctx.base + '/api/public/leads?key=' + key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    assert.equal(lead.status, 201);
+    const found = (await pm.get('/api/students?q=Embedded')).body.students[0];
+    assert.deepEqual(found.domains, ['DevOps', 'Système embarqué & IoT']);
+  });
 });

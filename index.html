@@ -14,6 +14,11 @@
 <title>Subul XP — Ta demande de lab gratuit</title>
 <meta name="description" content="Subul XP est une résidence technique — pas un centre de formation. Demande ton premier lab gratuit en DevOps, AI &amp; Agents, Cybersecurity, Data ou Cloud et reçois une réponse sous 48h.">
 <link rel="canonical" href="https://xp.subul.uk/">
+<meta name="theme-color" content="#2450FF">
+<link rel="icon" href="/assets/brand/subul-icon-blue.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/brand/subul-icon-blue-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/brand/subul-icon-blue-192.png">
+<link rel="manifest" href="/site.webmanifest">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Subul XP">
@@ -39,11 +44,17 @@
       "@id": "https://xp.subul.uk/#organization",
       "name": "Subul XP",
       "url": "https://xp.subul.uk/",
-      "description": "Subul XP est une résidence technique en DevOps, AI & Agents, Cybersecurity, Data Analysis et Cloud.",
+      "description": "Subul XP est une résidence technique en DevOps, AI & Agents, Cybersecurity, Data Analysis, Cloud et Système embarqué & IoT.",
+      "logo": "https://xp.subul.uk/assets/brand/subul-icon-blue-512.png",
       "sameAs": ["https://sujetpfe.subul.uk/"],
       "parentOrganization": {
         "@type": "Organization",
-        "name": "Smartovate"
+        "name": "SUBUL",
+        "url": "https://subul.uk/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "SMARTOVATE LTD"
       }
     },
     {
@@ -64,236 +75,152 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
+  /* SUBUL brand kit — tokens */
   :root{
-    --bg:        #291240;
-    --card:      #FFFFFF;
-    --title:     #1A0E2E;
-    --body:      #5C5568;
-    --label:     #6E6880;
-    --line:      #E6E1EC;
-    --purple:    #6D28D9;
-    --purple-dk: #4C1D95;
-    --purple-lt: #F4EAFE;
-    --magenta:   #D6006E;
-    --magenta-lt:#FBE8F1;
+    --subul-blue:#2450FF; --subul-orange:#FF6A1F; --subul-ink:#0B0D17; --subul-dark:#101321; --subul-light:#F7F9FF;
+    --blue-50:#EEF2FF; --blue-100:#DCE4FF; --blue-200:#B9C8FF; --blue-500:#2450FF; --blue-600:#1B3FD6; --blue-700:#1631A8;
+    --orange-50:#FFF1EA; --orange-500:#FF6A1F; --orange-700:#B8420A;
+    --ink-50:#EEF1F7; --ink-100:#E3E7F0; --ink-200:#C9CEDD; --ink-300:#9AA0B8; --ink-400:#6B7290; --ink-500:#4F5670; --ink-700:#1C2033; --ink-900:#0B0D17;
+    --bg:var(--subul-light); --surface:#FFFFFF; --title:var(--ink-900); --body:var(--ink-500); --label:var(--ink-400); --placeholder:var(--ink-300);
+    --line:var(--ink-100); --line-strong:var(--ink-200);
+    --primary:var(--blue-500); --primary-hover:var(--blue-600); --primary-strong:var(--blue-700); --primary-soft:var(--blue-50);
+    --accent:var(--orange-500); --accent-text:var(--orange-700);
+    --danger:#D12F2F; --danger-soft:#FDE8E8;
+    --focus-ring:rgba(36,80,255,.28);
+    --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --radius:8px; --radius-lg:14px;
+    --shadow:0 1px 2px rgba(11,13,23,.04),0 12px 32px rgba(11,13,23,.06);
   }
 
   *{ box-sizing:border-box; }
   html{ -webkit-text-size-adjust:100%; }
-
   body{
-    margin:0;
-    padding:34px 18px 60px;
-    background:var(--bg);
-    font-family:"Plus Jakarta Sans",system-ui,sans-serif;
-    color:var(--title);
-    line-height:1.55;
+    margin:0; min-height:100vh; display:flex; flex-direction:column;
+    background:var(--bg); font-family:var(--font); color:var(--title); line-height:1.55;
   }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  :where(a,button,input,select):focus-visible{ outline:3px solid var(--primary); outline-offset:2px; }
 
-  .wrap{ max-width:560px; margin:0 auto; position:relative; }
-  .wrap::after{
-    content:"";
-    position:absolute;
-    top:26px; right:-9px; bottom:26px;
-    width:9px;
-    background:var(--magenta);
-    border-radius:0 4px 4px 0;
-  }
-  @media (max-width:600px){ .wrap::after{ right:-6px; width:6px; } }
+  /* En-tête */
+  .site-header{ background:var(--surface); border-bottom:1px solid var(--line); }
+  .site-header-inner{ max-width:1120px; margin:0 auto; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .site-logo{ display:inline-flex; line-height:0; }
+  .site-logo img{ width:108px; height:auto; display:block; }
+  .site-tag{ font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--label); }
+  .site-tag::before{ content:""; display:inline-block; width:8px; height:8px; margin-right:9px; vertical-align:1px; background:var(--accent); clip-path:polygon(0 100%,0 66%,33% 66%,33% 33%,66% 33%,66% 0,100% 0,100% 100%); }
 
-  .card{
-    position:relative;
-    z-index:1;
-    background:var(--card);
-    border-radius:6px;
-    padding:38px 34px 34px;
-  }
-  @media (max-width:600px){ .card{ padding:30px 22px 28px; } }
+  /* Contenu */
+  .wrap{ width:100%; max-width:600px; margin:0 auto; padding:44px 20px 56px; flex:1; }
+  .intro{ margin:0 0 26px; }
+  .eyebrow{ margin:0 0 10px; font-size:12px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--accent-text); }
+  h1{ font-size:clamp(30px,6vw,40px); font-weight:800; letter-spacing:-.03em; line-height:1.08; margin:0 0 12px; color:var(--title); }
+  .sub{ margin:0; color:var(--body); font-size:16px; max-width:46ch; }
 
-  h1{
-    font-size:clamp(28px,7vw,36px);
-    font-weight:800;
-    letter-spacing:-.03em;
-    line-height:1.1;
-    margin:0 0 10px;
-    color:var(--magenta);
-  }
-  .sub{ margin:0; color:var(--body); font-size:15.5px; }
-  .sr-only{
-    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
-    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
-  }
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:30px 32px 32px; }
+  @media (max-width:600px){ .card{ padding:24px 20px 24px; } .wrap{ padding:30px 16px 44px; } }
 
-  hr{ border:0; border-top:1px solid var(--line); margin:26px 0 28px; }
-
-  .field{ margin-bottom:26px; }
-  .lab{
-    display:block;
-    font-size:12px;
-    font-weight:600;
-    letter-spacing:.13em;
-    text-transform:uppercase;
-    color:var(--label);
-    margin-bottom:11px;
-  }
-  .hint{ text-transform:none; letter-spacing:0; font-weight:500; color:#948DA3; }
+  .field{ margin-bottom:24px; }
+  .lab{ display:block; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--label); margin-bottom:10px; }
+  .hint{ text-transform:none; letter-spacing:0; font-weight:500; color:var(--ink-300); }
 
   .duo{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-  @media (max-width:520px){ .duo{ grid-template-columns:1fr; gap:26px; } }
+  @media (max-width:520px){ .duo{ grid-template-columns:1fr; gap:24px; } }
 
   input[type=text],input[type=email],input[type=tel],select{
-    width:100%;
-    padding:13px 15px;
-    font-family:inherit;
-    font-size:15.5px;
-    font-weight:500;
-    color:var(--title);
-    background:#fff;
-    border:1.5px solid var(--line);
-    border-radius:6px;
+    width:100%; padding:13px 15px; font-family:inherit; font-size:15.5px; font-weight:500; color:var(--title);
+    background:var(--surface); border:1.5px solid var(--line-strong); border-radius:var(--radius);
     transition:border-color .14s, box-shadow .14s;
   }
-  input::placeholder{ color:#AFA8BC; font-weight:400; }
+  input::placeholder{ color:var(--placeholder); font-weight:400; }
+  input:focus,select:focus{ outline:none; border-color:var(--primary); box-shadow:0 0 0 3px var(--focus-ring); }
+  input[aria-invalid=true],select[aria-invalid=true]{ border-color:var(--danger); }
 
-  select{
-    appearance:none;
-    color:var(--purple);
-    font-weight:600;
-    background-image:linear-gradient(45deg,transparent 50%,var(--purple) 50%),
-                     linear-gradient(135deg,var(--purple) 50%,transparent 50%);
-    background-position:calc(100% - 20px) 22px, calc(100% - 14px) 22px;
-    background-size:6px 6px;
-    background-repeat:no-repeat;
-    padding-right:42px;
-  }
-  select:invalid{ color:#AFA8BC; font-weight:400; }
-
-  input:focus,select:focus{
-    outline:none;
-    border-color:var(--purple);
-    box-shadow:0 0 0 3px rgba(109,40,217,.14);
-  }
-  input[aria-invalid=true],select[aria-invalid=true]{ border-color:var(--magenta); }
-
+  /* Options (radio / cases) */
   .opts{ display:flex; flex-direction:column; gap:10px; }
   .opts input{ position:absolute; opacity:0; width:0; height:0; }
   .opts label{
-    display:flex;
-    align-items:center;
-    gap:13px;
-    padding:15px 18px;
-    font-size:16px;
-    font-weight:600;
-    color:var(--purple);
-    background:#fff;
-    border:1.5px solid var(--line);
-    border-radius:6px;
-    cursor:pointer;
-    transition:background .14s, border-color .14s;
+    display:flex; align-items:center; gap:13px; padding:14px 16px; font-size:15.5px; font-weight:600; color:var(--ink-700);
+    background:var(--surface); border:1.5px solid var(--line-strong); border-radius:var(--radius); cursor:pointer;
+    transition:background .14s, border-color .14s, color .14s;
   }
-  .opts label::before{
-    content:"";
-    flex:none;
-    width:19px; height:19px;
-    border-radius:50%;
-    border:2px solid #C9C2D4;
-    transition:border-color .14s, border-width .14s, background .14s;
-  }
-  .opts label:hover{ border-color:#CDBFE4; }
-  .opts input:checked + label{
-    background:var(--purple-lt);
-    border-color:var(--purple);
-    color:var(--purple-dk);
-  }
-  .opts input:checked + label::before{ border-color:var(--purple-dk); border-width:6px; }
-  .opts input:focus-visible + label{ box-shadow:0 0 0 3px rgba(109,40,217,.25); }
-
-  /* cases à cocher (choix multiple) */
+  .opts label::before{ content:""; flex:none; width:19px; height:19px; border-radius:50%; border:2px solid var(--ink-200); background:var(--surface); transition:border-color .14s, border-width .14s, background .14s; }
+  .opts label:hover{ border-color:var(--primary); }
+  .opts input:checked + label{ background:var(--primary-soft); border-color:var(--primary); color:var(--primary-strong); }
+  .opts input:checked + label::before{ border-color:var(--primary); border-width:6px; }
+  .opts input:focus-visible + label{ box-shadow:0 0 0 3px var(--focus-ring); }
   .opts.multi label::before{ border-radius:5px; }
   .opts.multi input:checked + label::before{
-    border-width:2px;
-    border-color:var(--purple-dk);
-    background:var(--purple-dk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l6 6L20 6'/%3E%3C/svg%3E") center/11px no-repeat;
+    border-width:2px; border-color:var(--primary);
+    background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l6 6L20 6'/%3E%3C/svg%3E") center/11px no-repeat;
   }
 
-  .err{
-    display:none;
-    margin-top:11px;
-    padding:13px 16px;
-    background:var(--magenta-lt);
-    border-radius:6px;
-    color:var(--magenta);
-    font-size:15px;
-    font-weight:600;
-  }
+  .err{ display:none; margin-top:10px; padding:12px 14px; background:var(--danger-soft); border-radius:var(--radius); color:var(--danger); font-size:14.5px; font-weight:600; }
   .err.on{ display:block; }
 
+  /* Boutons */
   button{
-    width:100%;
-    padding:17px;
-    font-family:inherit;
-    font-size:16px;
-    font-weight:700;
-    color:#fff;
-    background:var(--purple-dk);
-    border:0;
-    border-radius:6px;
-    cursor:pointer;
-    transition:background .15s, transform .07s;
+    width:100%; padding:16px; font-family:inherit; font-size:16px; font-weight:700; color:#fff;
+    background:var(--primary); border:1.5px solid var(--primary); border-radius:var(--radius); cursor:pointer;
+    transition:background .15s, border-color .15s, transform .07s;
   }
-  button:hover:not(:disabled){ background:var(--magenta); }
+  button:hover:not(:disabled){ background:var(--primary-hover); border-color:var(--primary-hover); }
   button:active:not(:disabled){ transform:translateY(1px); }
-  button:focus-visible{ outline:3px solid var(--magenta); outline-offset:2px; }
+  button:focus-visible{ outline:3px solid var(--primary); outline-offset:2px; }
   button:disabled{ opacity:.55; cursor:progress; }
+  .btn-back{ background:var(--surface); color:var(--ink-700); border-color:var(--line-strong); }
+  .btn-back:hover:not(:disabled){ background:var(--ink-50); border-color:var(--ink-300); }
+  .nav{ display:flex; gap:12px; margin-top:4px; }
+  .nav button{ width:auto; flex:1; }
+  .fine{ margin:16px 0 0; text-align:center; font-size:12.5px; color:var(--label); }
 
-  .fine{ margin:14px 0 0; text-align:center; font-size:12.5px; color:var(--label); }
-
-  /* stepper */
-  .stepper{ display:flex; align-items:flex-start; margin-bottom:8px; }
+  /* Stepper */
+  .stepper{ display:flex; align-items:flex-start; margin-bottom:26px; }
   .step-dot{ display:flex; flex-direction:column; align-items:center; gap:6px; flex:none; }
   .step-dot .dot-num{
-    width:30px; height:30px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    font-size:13px; font-weight:800; color:#AFA8BC;
-    background:#F4F1F8; border:2px solid var(--line);
+    width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:800; color:var(--ink-300); background:var(--ink-50); border:2px solid var(--line);
     transition:background .18s, border-color .18s, color .18s;
   }
-  .step-dot .dot-label{
-    font-size:10.5px; font-weight:700; color:var(--label);
-    text-transform:uppercase; letter-spacing:.06em; white-space:nowrap;
-  }
-  .step-dot.active .dot-num{ background:var(--purple-dk); border-color:var(--purple-dk); color:#fff; }
-  .step-dot.active .dot-label{ color:var(--purple-dk); }
-  .step-dot.done .dot-num{ background:var(--magenta); border-color:var(--magenta); color:#fff; }
-  .step-dot.done .dot-label{ color:var(--magenta); }
+  .step-dot .dot-label{ font-size:10.5px; font-weight:700; color:var(--label); text-transform:uppercase; letter-spacing:.08em; white-space:nowrap; }
+  .step-dot.active .dot-num{ background:var(--primary); border-color:var(--primary); color:#fff; }
+  .step-dot.active .dot-label{ color:var(--primary-strong); }
+  .step-dot.done .dot-num{ background:var(--primary-strong); border-color:var(--primary-strong); color:transparent; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l6 6L20 6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:center; background-size:14px; }
+  .step-dot.done .dot-label{ color:var(--primary-strong); }
   .step-line{ flex:1; height:2px; background:var(--line); margin:14px 6px 0; transition:background .18s; }
-  .step-line.done{ background:var(--magenta); }
+  .step-line.done{ background:var(--primary); }
   @media (max-width:480px){ .step-dot .dot-label{ display:none; } }
 
   .step{ display:none; }
   .step.active{ display:block; }
-  .step-title{ font-size:19px; font-weight:800; margin:0 0 4px; letter-spacing:-.01em; }
-  .step-sub{ margin:0 0 24px; color:var(--body); font-size:14px; }
+  .step-title{ font-size:19px; font-weight:800; margin:0 0 4px; letter-spacing:-.015em; }
+  .step-sub{ margin:0 0 22px; color:var(--body); font-size:14.5px; }
 
-  .nav{ display:flex; gap:12px; margin-top:4px; }
-  .nav button{ width:auto; flex:1; }
-  .btn-back{
-    background:#fff; color:var(--purple-dk);
-    border:1.5px solid var(--line);
-  }
-  .btn-back:hover:not(:disabled){ background:var(--purple-lt); border-color:var(--purple); color:var(--purple-dk); }
+  /* Pied de page */
+  .site-footer{ border-top:1px solid var(--line); background:var(--surface); }
+  .site-footer-inner{ max-width:1120px; margin:0 auto; padding:22px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 24px; font-size:13px; color:var(--label); }
+  .site-footer p{ margin:0; }
+  .site-footer a{ color:var(--primary-strong); font-weight:600; text-decoration:none; }
+  .site-footer a:hover{ text-decoration:underline; }
+  .site-footer strong{ color:var(--ink-700); font-weight:700; }
 
   @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="site-logo" href="https://xp.subul.uk/" aria-label="Subul XP — accueil"><img src="/assets/brand/subul-logo-primary.svg" alt="Subul" width="108" height="41"></a>
+    <span class="site-tag">Résidence technique</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <p class="eyebrow">Subul XP · Premier lab gratuit</p>
+    <h1>Ta demande de lab</h1>
+    <p class="sub">Une résidence technique — pas un centre de formation. Dis-nous qui tu es et ce que tu veux explorer, on te répond sous 48 h.</p>
+    <p class="sr-only">Domaines proposés : DevOps, AI &amp; Agents, Cybersecurity, Data Analysis, Full Stack, Cloud, Système embarqué &amp; IoT.</p>
+  </div>
   <div class="card">
-
-    <h1>Formulaire</h1>
-    <p class="sr-only">Subul XP, une résidence technique — pas un centre de formation. Demande ton premier lab gratuit en DevOps, AI &amp; Agents, Cybersecurity, Data Analysis ou Cloud et reçois une réponse sous 48 h.</p>
-
-    <hr>
 
     <div class="stepper" aria-hidden="true">
       <div class="step-dot active" data-dot="1">
@@ -404,6 +331,8 @@
             <label for="d5">Full Stack</label>
             <input type="checkbox" id="d6" name="domaines" value="Cloud">
             <label for="d6">Cloud</label>
+            <input type="checkbox" id="d7" name="domaines" value="Système embarqué &amp; IoT">
+            <label for="d7">Système embarqué &amp; IoT</label>
           </div>
           <p class="err" id="e-domaines">Choisis au moins un domaine.</p>
         </div>
@@ -417,7 +346,13 @@
 
     </form>
   </div>
-</div>
+</main>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>Subul XP est un programme <strong>SUBUL</strong>, publié par SMARTOVATE LTD.</p>
+    <p><a href="https://sujetpfe.subul.uk/">Sujets PFE</a> · <a href="https://xp.subul.uk/">xp.subul.uk</a></p>
+  </div>
+</footer>
 
 <script>
 /* ==========================================================
