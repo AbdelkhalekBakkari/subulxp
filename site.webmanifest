@@ -1,0 +1,12 @@
+{
+  "name": "Subul XP",
+  "short_name": "Subul XP",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#F7F9FF",
+  "theme_color": "#2450FF",
+  "icons": [
+    { "src": "/assets/brand/subul-icon-blue-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/brand/subul-icon-blue-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

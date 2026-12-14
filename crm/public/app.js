@@ -92,7 +92,7 @@ const SESSION_LABEL = { planned: 'Planifiée', done: 'Réalisée', cancelled: 'A
 const ATT_LABEL = { present: 'Présent', late: 'En retard', absent: 'Absent', excused: 'Excusé' };
 const MODE_LABEL = { onsite: 'Sur site', online: 'En ligne' };
 const SOURCE_LABEL = { landing: 'Formulaire landing', whatsapp: 'WhatsApp', referral: 'Recommandation', school: 'École', linkedin: 'LinkedIn', import: 'Import CSV', other: 'Autre' };
-const STAGE_COLOR = { lead: 'var(--blue)', contacted: 'var(--amber)', lab_scheduled: 'var(--purple)', active: 'var(--green)', completed: 'var(--indigo)', dropped: 'var(--red)' };
+const STAGE_COLOR = { lead: 'var(--info)', contacted: 'var(--warning)', lab_scheduled: 'var(--primary)', active: 'var(--success)', completed: 'var(--completed)', dropped: 'var(--danger)' };
 const STAGE_SEQ = { lead: 'var(--seq-2)', contacted: 'var(--seq-3)', lab_scheduled: 'var(--seq-4)', active: 'var(--seq-5)', completed: 'var(--seq-6)', dropped: 'var(--line-strong)' };
 
 /* ---------- Feedback ---------- */
@@ -299,7 +299,7 @@ function layout(content) {
   const link = (name, path, icon, label, active = [name]) => `<a href="#${path}" class="${active.includes(r) ? 'active' : ''}" ${active.includes(r) ? 'aria-current="page"' : ''}>${icon}${esc(label)}</a>`;
   return `<div class="shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#/"><span class="brand-tile"><img src="/assets/subul-mark.webp" alt="Subul"></span><span class="brand-name">Subul XP<small>CRM résidence</small></span></a>
+      <a class="brand" href="#/" aria-label="Subul XP — tableau de bord"><img class="brand-logo" src="/assets/brand/subul-logo-on-dark.svg" alt="Subul" width="118" height="45"><span class="brand-caption">XP · CRM résidence</span></a>
       <nav class="nav" aria-label="Navigation principale">
         ${link('dashboard', '/', I.home, 'Tableau de bord')}
         ${link('students', '/students', I.users, 'Étudiants', ['students', 'student'])}
@@ -356,9 +356,9 @@ document.addEventListener('keydown', (e) => {
 function renderLogin() {
   app.innerHTML = `<div class="login">
     <section class="login-hero" aria-label="Présentation">
-      <div><span class="login-logo"><img src="/assets/subul-logo.webp" alt="Subul — Shaping the Digital Future Together"></span></div>
+      <div><span class="login-logo"><img src="/assets/brand/subul-logo-on-dark.svg" alt="Subul" width="220" height="84"></span></div>
       <div>
-        <p class="login-tagline">Le CRM de la résidence technique.</p>
+        <p class="login-tagline">Le CRM de la résidence technique <em>Subul XP</em>.</p>
         <p class="login-lead">Suivez vos étudiants, vos sujets et vos séances au même endroit, avec les encadrants industriels et les project managers.</p>
         <ul class="login-features">
           <li>${I.checkCircle} Pipeline de recrutement, du lead à la résidence</li>
@@ -369,7 +369,7 @@ function renderLogin() {
       <div class="login-signature">un outil <img src="/assets/smartovate-logo.webp" alt="Smartovate"></div>
     </section>
     <section class="login-panel"><div class="login-form">
-      <div class="login-mobile-brand"><img src="/assets/subul-mark.webp" alt="Subul"><b>CRM résidence</b></div>
+      <div class="login-mobile-brand"><img src="/assets/brand/subul-logo-primary.svg" alt="Subul" width="90" height="34"><span>XP · CRM résidence</span></div>
       <h1>Connexion</h1><p class="muted mb-6">Accès réservé aux encadrants, project managers et administrateurs.</p>
       <form id="login" novalidate>
         ${field('email', 'Email', input('email', '', 'email', 'autocomplete="username" required'))}
@@ -399,7 +399,7 @@ VIEWS.dashboard = {
     return topbar(`${hello}, ${esc(u.name.split(' ')[0])}`, `${isManager() ? `<button class="btn btn-primary" id="new-student">${I.plus} Nouvel étudiant</button>` : `<a class="btn" href="#/sessions">${I.cal} Mes séances</a>`}`, { subtitle: `Vue d'ensemble de la résidence · ${esc(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}` }) + `
     <div class="grid grid-4 mb-5">
       <div class="card kpi kpi-accent"><div class="kpi-label">${I.users} Étudiants suivis</div><div class="kpi-value">${k.students_total}</div><div class="kpi-detail">${k.students_active} en résidence active</div></div>
-      <div class="card kpi kpi-with-spark"><div class="kpi-label">${I.trend} Nouveaux cette semaine</div><div class="kpi-value">${thisWeek} ${deltaHtml}</div><div class="kpi-detail">${k.new_leads_month} ce mois · ${k.unassigned} sans encadrant</div><div class="kpi-spark" style="color:var(--purple)">${sparkline(weekly.length ? weekly : [0], 'Nouveaux étudiants par semaine, 8 dernières semaines')}</div></div>
+      <div class="card kpi kpi-with-spark"><div class="kpi-label">${I.trend} Nouveaux cette semaine</div><div class="kpi-value">${thisWeek} ${deltaHtml}</div><div class="kpi-detail">${k.new_leads_month} ce mois · ${k.unassigned} sans encadrant</div><div class="kpi-spark" style="color:var(--primary)">${sparkline(weekly.length ? weekly : [0], 'Nouveaux étudiants par semaine, 8 dernières semaines')}</div></div>
       <div class="card kpi"><div class="kpi-label">${I.target} Présence (30 j)</div><div class="kpi-value">${k.attendance_rate_30d == null ? '—' : k.attendance_rate_30d + '%'}</div><div class="kpi-detail">${k.absences_30d} absence(s) enregistrée(s)</div></div>
       <div class="card kpi"><div class="kpi-label">${I.cal} Séances cette semaine</div><div class="kpi-value">${d.sessions_this_week ?? 0}</div><div class="kpi-detail">${k.subjects_open} sujet(s) ouvert(s) · ${k.upcoming_sessions} à venir</div></div>
     </div>

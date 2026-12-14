@@ -63,7 +63,7 @@ Tout est dans `public/styles.css`, organisé en tokens, base, layout, composants
   n'est écrite en dur dans les composants ; seules les largeurs calculées (barres, taux) restent en style inline.
 - **Nommage** : `composant` puis `composant-variante` ou `composant-partie` (`btn btn-primary`, `card-header`, `badge badge-active`,
   `timeline-entry timeline-call`, `segmented-present`). Les états sont des pseudo-classes ou des classes `is-*` (`is-loading`).
-- **États obligatoires** : hover, `:focus-visible` (anneau violet commun à tous les contrôles), `:disabled` (champs et boutons),
+- **États obligatoires** : hover, `:focus-visible` (anneau bleu SUBUL commun à tous les contrôles), `:disabled` (champs et boutons),
   `aria-invalid` (champs), `is-loading` + `aria-busy` (boutons de soumission via `setLoading()`), `aria-sort` (en-têtes triables),
   `aria-current="page"` (navigation), `aria-labelledby` (modales), `aria-expanded` (menu mobile).
 - **Utilitaires** : `.u-nowrap`, `.u-prewrap`, `.u-truncate`, `.u-center`, `.u-self-center`, `.flex-row`, `.mt-*`, `.mb-*`, `.scroll-list`.
@@ -71,11 +71,21 @@ Tout est dans `public/styles.css`, organisé en tokens, base, layout, composants
 - **Mouvement** : réduit automatiquement avec `prefers-reduced-motion`.
 - **Thème sombre** : tokens redéfinis sous `:root[data-theme="dark"]`, choisi par le bouton de la barre latérale (persisté dans
   `localStorage`) ou par la préférence système. La barre latérale et la page de connexion restent sombres dans les deux thèmes.
-- **Identité** : logo Subul (`assets/subul-mark.webp` dans la barre latérale, `assets/subul-logo.webp` à la connexion) sur tuile
-  blanche, signature Smartovate (`assets/smartovate-logo.webp`), dégradé de marque `--brand-gradient` pour les accents.
+- **Identité (kit logo SUBUL)** : les couleurs officielles sont exposées telles quelles (`--subul-blue #2450FF`, `--subul-orange #FF6A1F`,
+  `--subul-ink #0B0D17`, `--subul-dark #101321`, `--subul-light #F7F9FF`) et déclinées en échelles `--blue-*`, `--orange-*`, `--ink-*`.
+  Les composants n'utilisent que les tokens sémantiques : `--primary` (bleu : actions, liens, focus, sélection), `--accent` (orange :
+  repère actif de la navigation, compteurs, badges de niveau et d'admin, « aujourd'hui »), `--success/--warning/--danger/--info/--completed`
+  avec leurs variantes `-soft`, et `--solid-*` pour les fonds pleins à texte blanc (feuille de présence, toasts). L'orange n'est jamais
+  utilisé comme couleur de texte sur fond clair (contraste insuffisant) : `--accent-text` (#B8420A) sert à cela.
+  Logos officiels non modifiés dans `public/assets/brand/` : `subul-logo-on-dark.svg` (barre latérale, héros de connexion),
+  `subul-logo-primary.svg` (connexion mobile), `subul-icon-blue*.{svg,png}` (favicon, icône tactile, `site.webmanifest`).
+  La signature Smartovate (`assets/smartovate-logo.webp`) identifie l'éditeur. Aucun dégradé : aplats bleus (`--cover-band`,
+  `--kpi-accent-bg`, `--avatar-bg`) et un seul motif décoratif, la « marche » orange du logo (`.brand-caption::before`).
+- **Typographie** : le lettrage du logo est vectorisé (aucune police dans le kit) ; l'interface utilise Plus Jakarta Sans, géométrique et
+  proche des formes du logo, avec l'échelle `--font-xs … --font-2xl` et les graisses 400 à 800.
 - **Composants v2** : recherche globale (`Ctrl K`, résultats étudiants + sujets), Kanban du pipeline avec glisser-déposer
   (`PATCH /students/:id` sur `stage`), en-tête de fiche `cover` avec anneau de présence et onglets, cartes de sujets avec jauge de
   capacité, feuille de présence avec compteurs en direct, états vides illustrés (`emptyState()`), squelettes de chargement.
-- **Dataviz** (skill dataviz) : entonnoir du pipeline en rampe séquentielle violette, anneau de domaines en palette catégorielle
-  validée (`--series-1 … --series-6`, ordre fixe = ordre des domaines, légende + valeurs directes + infobulles), mini-courbe
+- **Dataviz** (skill dataviz) : entonnoir du pipeline en rampe séquentielle bleue SUBUL (`--seq-1 … --seq-6`), anneau de domaines en palette catégorielle
+  validée (`--series-1 … --series-7`, ordre fixe = ordre des domaines, légende + valeurs directes + infobulles), mini-courbe
   hebdomadaire mono-série, anneaux de taux de présence. Les textes gardent les couleurs de texte, jamais celles des séries.
