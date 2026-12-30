@@ -253,4 +253,19 @@ describe('Subul XP CRM API', () => {
     const found = (await pm.get('/api/students?q=Embedded')).body.students[0];
     assert.deepEqual(found.domains, ['DevOps', 'Système embarqué & IoT']);
   });
+
+  test('user deletion: admin only, never self, detaches related records', async () => {
+    const victim = (await admin.post('/api/users', { name: 'À Supprimer', email: 'bye@test.local', role: 'supervisor' })).body.user;
+    assert.equal((await pm.del(`/api/users/${victim.id}`)).status, 403);
+    assert.equal((await admin.del(`/api/users/${ctx.ids.admin}`)).status, 400, 'cannot delete own account');
+    assert.equal((await admin.del('/api/users/999999')).status, 404);
+    const st = (await pm.post('/api/students', { first_name: 'Orphan', last_name: 'Test', supervisor_id: victim.id, email: 'orphan@test.local' })).body.student;
+    const del = await admin.del(`/api/users/${victim.id}`);
+    assert.equal(del.status, 200);
+    assert.equal(del.body.detached.students, 1);
+    assert.ok(!(await admin.get('/api/users')).body.users.some((u) => u.id === victim.id));
+    assert.equal((await pm.get(`/api/students/${st.id}`)).body.student.supervisor_id, null, 'student kept, supervisor detached');
+    const audit = await admin.get('/api/audit');
+    assert.ok(audit.body.entries.some((e) => e.action === 'user.delete' && e.entity_id === victim.id));
+  });
 });

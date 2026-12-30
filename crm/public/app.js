@@ -806,7 +806,7 @@ VIEWS.users = { roles: ['admin'],
     const r = await GET('/users'); const m = state.meta;
     return topbar('Utilisateurs', `<button class="btn btn-primary" id="new">${I.plus} Nouvel utilisateur</button>`, { subtitle: `${r.users.filter((u) => u.active).length} compte(s) actif(s)` }) + `
     <div class="card"><div class="table-wrap"><table><thead><tr><th>Utilisateur</th><th>Rôle</th><th>Entreprise</th><th>WhatsApp</th><th>Étudiants</th><th>Sujets</th><th>Dernière connexion</th><th>Statut</th><th></th></tr></thead><tbody>
-      ${r.users.map((u) => `<tr><td><div class="cell-person">${avatar(u.name, 'avatar-sm')}<div><span class="cell-title">${esc(u.name)}</span><span class="cell-sub">${esc(u.email)}</span></div></div></td><td>${badge(m.role_labels[u.role], 'role-' + u.role)}</td><td>${esc(u.company || '—')}</td><td>${u.whatsapp ? `<a href="${attr(waLink(u.whatsapp))}" target="_blank" rel="noopener">${esc(u.whatsapp)}</a>` : '—'}</td><td>${u.role === 'supervisor' ? u.students_supervised + ' encadrés' : u.role === 'project_manager' ? u.students_managed + ' gérés' : '—'}</td><td>${u.subjects_count}</td><td class="small muted">${esc(u.last_login_at ? fmtRel(u.last_login_at) : 'Jamais')}</td><td>${u.active ? badge('Actif', 'active') : badge('Désactivé', 'dropped')}</td><td><button class="btn btn-sm" data-edit="${u.id}">${I.edit} Modifier</button></td></tr>`).join('')}</tbody></table></div></div>`;
+      ${r.users.map((u) => `<tr><td><div class="cell-person">${avatar(u.name, 'avatar-sm')}<div><span class="cell-title">${esc(u.name)}</span><span class="cell-sub">${esc(u.email)}</span></div></div></td><td>${badge(m.role_labels[u.role], 'role-' + u.role)}</td><td>${esc(u.company || '—')}</td><td>${u.whatsapp ? `<a href="${attr(waLink(u.whatsapp))}" target="_blank" rel="noopener">${esc(u.whatsapp)}</a>` : '—'}</td><td>${u.role === 'supervisor' ? u.students_supervised + ' encadrés' : u.role === 'project_manager' ? u.students_managed + ' gérés' : '—'}</td><td>${u.subjects_count}</td><td class="small muted">${esc(u.last_login_at ? fmtRel(u.last_login_at) : 'Jamais')}</td><td>${u.active ? badge('Actif', 'active') : badge('Désactivé', 'dropped')}</td><td><div class="actions u-nowrap"><button class="btn btn-sm" data-edit="${u.id}">${I.edit} Modifier</button>${u.id !== state.user.id ? `<button class="btn btn-sm btn-ghost btn-danger" data-del-user="${u.id}" data-name="${attr(u.name)}" data-impact="${attr(userImpact(u))}" title="Supprimer" aria-label="Supprimer ${attr(u.name)}">${I.trash}</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div></div>`;
   },
   mount() {
     const open = (u) => modal({ title: u ? 'Modifier l\'utilisateur' : 'Nouvel utilisateur', body: userForm(u || {}), wide: true,
@@ -817,8 +817,22 @@ VIEWS.users = { roles: ['admin'],
       } });
     $('#new').onclick = () => open(null);
     $$('[data-edit]').forEach((b) => b.onclick = async () => { const r = await GET('/users'); open(r.users.find((u) => u.id === Number(b.dataset.edit))); });
+    $$('[data-del-user]').forEach((b) => b.onclick = async () => {
+      const impact = b.dataset.impact ? ` ${b.dataset.impact} Ils seront conservés mais sans responsable.` : '';
+      if (await confirmModal(`Supprimer ${b.dataset.name}`, `Le compte sera supprimé définitivement et ses sessions fermées.${impact} L'historique et le journal d'audit sont conservés. Pour un départ temporaire, préférez « Désactivé » dans Modifier.`, { label: 'Supprimer définitivement' })) {
+        await DEL(`/users/${b.dataset.delUser}`); toast('Utilisateur supprimé', 'ok'); state.directory = (await GET('/users/directory')).users; render();
+      }
+    });
   },
 };
+/** Phrase d'impact affichée avant la suppression d'un compte. */
+function userImpact(u) {
+  const parts = [];
+  if (u.students_supervised) parts.push(`${u.students_supervised} étudiant(s) encadré(s)`);
+  if (u.students_managed) parts.push(`${u.students_managed} étudiant(s) géré(s)`);
+  if (u.subjects_count) parts.push(`${u.subjects_count} sujet(s)`);
+  return parts.length ? `Ce compte est responsable de ${parts.join(', ')}.` : '';
+}
 
 /* ---------- Journal d'audit (admin) ---------- */
 VIEWS.audit = { roles: ['admin'],
