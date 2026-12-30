@@ -85,5 +85,36 @@ module.exports = function userRoutes(db) {
     res.json({ user: db.get(`SELECT ${USER_COLS} FROM users WHERE id = ?`, id) });
   });
 
+  /**
+   * Suppression définitive d'un compte. Les fiches, sujets et séances qu'il encadrait sont conservés
+   * mais détachés (les clés étrangères ne sont pas appliquées par SQLite ici, d'où les UPDATE explicites).
+   */
+  r.delete('/:id', requireRole('admin'), (req, res) => {
+    const id = parseId(req.params.id);
+    const existing = db.get('SELECT * FROM users WHERE id = ?', id);
+    if (!existing) throw notFound('Utilisateur introuvable');
+    if (id === req.user.id) throw badRequest('Vous ne pouvez pas supprimer votre propre compte');
+    if (existing.role === 'admin' && existing.active) {
+      const admins = db.get('SELECT COUNT(*) AS n FROM users WHERE role = ? AND active = 1', 'admin').n;
+      if (admins <= 1) throw badRequest('Il doit rester au moins un admin actif');
+    }
+    const detached = db.transaction(() => {
+      const students = db.run('UPDATE students SET supervisor_id = NULL WHERE supervisor_id = ?', id).changes
+        + db.run('UPDATE students SET manager_id = NULL WHERE manager_id = ?', id).changes;
+      const subjects = db.run('UPDATE subjects SET supervisor_id = NULL WHERE supervisor_id = ?', id).changes
+        + db.run('UPDATE subjects SET manager_id = NULL WHERE manager_id = ?', id).changes;
+      const sessions = db.run('UPDATE lab_sessions SET supervisor_id = NULL WHERE supervisor_id = ?', id).changes;
+      for (const [table, col] of [['students', 'created_by'], ['subjects', 'created_by'], ['lab_sessions', 'created_by'], ['student_subjects', 'assigned_by'],
+        ['attendance', 'marked_by'], ['activities', 'user_id'], ['audit_log', 'user_id'], ['documents', 'uploaded_by']]) {
+        db.run(`UPDATE ${table} SET ${col} = NULL WHERE ${col} = ?`, id);
+      }
+      db.run('DELETE FROM sessions WHERE user_id = ?', id);
+      db.run('DELETE FROM users WHERE id = ?', id);
+      return { students, subjects, sessions };
+    });
+    audit(db, req, 'user.delete', 'user', id, { email: existing.email, name: existing.name, role: existing.role, ...detached });
+    res.json({ ok: true, detached });
+  });
+
   return r;
 };
